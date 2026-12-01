@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Job Tracker Settings</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .container {
+        max-width: 720px;
+        margin: 32px auto;
+        padding: 0 20px 48px;
+      }
+
+      .section {
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .section-description {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 10px;
+      }
+
+      .answer {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .backup-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .file-label {
+        display: inline-flex;
+        align-items: center;
+        padding: 9px 14px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .file-label:hover {
+        background: #f9fafb;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="header">
+        <div class="brand">
+          <div class="logo">JT</div>
+          <div>
+            <h1>Job Tracker settings</h1>
+            <p style="margin: 0;">Configure Notion, your profile, and backups.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section">
+        <div class="section-title">Notion connection</div>
+        <p class="section-description">
+          Connect the database where submitted applications will be saved.
+        </p>
+
+        <label for="notionToken">Integration token</label>
+        <input id="notionToken" type="password" placeholder="secret_..." />
+
+        <label for="notionDatabaseId">Database ID</label>
+        <input id="notionDatabaseId" placeholder="32-character database ID" />
+
+        <div class="row" style="margin-top: 12px;">
+          <button id="testNotion">Test connection</button>
+          <button id="diagnoseNotion" class="secondary">Run full Notion diagnostic</button>
+        </div>
+      </div>
+
+      <div class="card section">
+        <div class="section-title">Your profile</div>
+        <p class="section-description">
+          Used to autofill common application fields.
+        </p>
+
+        <div class="grid">
+          <div>
+            <label for="firstName">First name</label>
+            <input id="firstName" />
+          </div>
+
+          <div>
+            <label for="lastName">Last name</label>
+            <input id="lastName" />
+          </div>
+
+          <div>
+            <label for="fullName">Full name</label>
+            <input id="fullName" />
+          </div>
+
+          <div>
+            <label for="email">Email</label>
+            <input id="email" type="email" />
+          </div>
+
+          <div>
+            <label for="phone">Phone</label>
+            <input id="phone" />
+          </div>
+
+          <div>
+            <label for="city">City</label>
+            <input id="city" />
+          </div>
+
+          <div>
+            <label for="linkedin">LinkedIn</label>
+            <input id="linkedin" />
+          </div>
+
+          <div>
+            <label for="github">GitHub</label>
+            <input id="github" />
+          </div>
+
+          <div>
+            <label for="portfolio">Portfolio</label>
+            <input id="portfolio" />
+          </div>
+
+          <div>
+            <label for="country">Country</label>
+            <input id="country" />
+          </div>
+
+          <div>
+            <label for="college">College / university</label>
+            <input id="college" />
+          </div>
+
+          <div>
+            <label for="degree">Degree</label>
+            <input id="degree" />
+          </div>
+
+          <div>
+            <label for="graduationYear">Graduation year</label>
+            <input id="graduationYear" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card section">
+        <div class="section-title">Learned answers</div>
+        <p class="section-description">
+          Answers remembered from application forms. Edit or remove anything you do not want reused.
+        </p>
+
+        <div id="learnedAnswers"></div>
+      </div>
+
+      <div class="card section">
+        <div class="section-title">Backup</div>
+        <p class="section-description">
+          Export a local JSON backup or restore a previous one. The Notion token is never exported.
+        </p>
+
+        <div class="backup-actions">
+          <button id="exportBackup">Export backup</button>
+          <label for="importBackup" class="file-label">Import backup</label>
+          <input id="importBackup" type="file" accept="application/json" style="display: none;" />
+        </div>
+      </div>
+
+      <div id="message" class="status"></div>
+    </div>
+
+    <script src="options.js"></script>
+  </body>
+</html>
