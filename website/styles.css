@@ -309,17 +309,37 @@ body::before {
 .section-support {
   text-align: center;
 }
-.support-text-heading {
-  margin: auto;
+
+.support-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
+
+.support-heading {
+  margin: 0 auto 22px;
+  max-width: 640px;
+}
+
 .support-text {
   max-width: 660px;
   margin: 0 auto 30px;
   color: var(--muted);
   font-size: 16px;
 }
+
+.support-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
 .support-note {
   margin-top: 20px;
+  max-width: 620px;
+  margin-left: auto;
+  margin-right: auto;
   font-size: 13px;
   color: var(--muted);
 }
