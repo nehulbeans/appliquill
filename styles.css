@@ -356,3 +356,81 @@ tbody tr:last-child td {
 .message-success { background: var(--success-soft); color: #2f6a2b; }
 .message-error { background: var(--danger-soft); color: var(--danger); }
 .message-info { background: var(--accent-soft); color: var(--accent-ink); }
+
+.result-box {
+  margin-top: 14px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 260px;
+  overflow-y: auto;
+  font-size: 12px;
+}
+
+
+/* ---------- footer ---------- */
+
+html, body {
+  min-height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+.page,
+.popup-body {
+  flex: 1;
+}
+
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: auto;
+  padding: 16px 0 14px;
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}
+
+.site-footer:hover {
+  opacity: 1;
+}
+
+.site-footer svg {
+  width: 11px;
+  height: 11px;
+  color: var(--accent);
+}
+
+.site-footer a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.icon-sm {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+@media (min-width: 900px) {
+  .site-footer {
+    font-size: 12px;
+  }
+}

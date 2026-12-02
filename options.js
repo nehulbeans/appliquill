@@ -9,6 +9,9 @@ document.getElementById("testNotion").addEventListener("click", testNotion);
 document.getElementById("diagnoseNotion").addEventListener("click", diagnoseNotion);
 document.getElementById("exportBackup").addEventListener("click", exportBackup);
 document.getElementById("importBackup").addEventListener("change", importBackup);
+document.getElementById("openDashboard").addEventListener("click", () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html") });
+});
 
 async function loadSettings() {
   const storage = await chrome.storage.local.get([
@@ -93,8 +96,12 @@ async function diagnoseNotion() {
 
 async function exportBackup() {
   const response = await chrome.runtime.sendMessage({ type: "EXPORT_BACKUP" });
-  showMessage(response?.ok ? "Backup downloaded." : response?.error || "Backup failed.",
-    response?.ok ? "success" : "error");
+
+  showMessage(
+    response?.ok ? "Backup downloaded." : response?.error || "Backup failed.",
+    response?.ok ? "success" : "error",
+    "backupMessage"
+  );
 }
 
 async function importBackup(event) {
@@ -108,14 +115,15 @@ async function importBackup(event) {
     if (response?.ok) {
       showMessage(
         `Imported ${response.importedApplications} application(s). Total: ${response.totalApplications}.`,
-        "success"
+        "success",
+        "backupMessage"
       );
       await loadSettings();
     } else {
-      showMessage(response?.error || "Import failed.", "error");
+      showMessage(response?.error || "Import failed.", "error", "backupMessage");
     }
   } catch (error) {
-    showMessage(`Could not read backup: ${error.message}`, "error");
+    showMessage(`Could not read backup: ${error.message}`, "error", "backupMessage");
   } finally {
     event.target.value = "";
   }
@@ -160,10 +168,12 @@ async function renderLearnedAnswers(memory) {
   });
 }
 
-function showMessage(text, type) {
-  const el = document.getElementById("message");
+function showMessage(text, type, targetId = "notionMessage") {
+  const el = document.getElementById(targetId);
+  if (!el) return;
+
   el.textContent = text;
-  el.className = `message message-${type} visible`;
+  el.className = `message result-box message-${type} visible`;
 }
 
 function escapeHtml(value) {

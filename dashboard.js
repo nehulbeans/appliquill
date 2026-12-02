@@ -26,6 +26,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("export").addEventListener("click", exportBackup);
   document.getElementById("cancelEdit").addEventListener("click", closeEditor);
   document.getElementById("saveEdit").addEventListener("click", saveEditor);
+  document.getElementById("settings").addEventListener("click", () => {
+    chrome.runtime.openOptionsPage();
+  });
 });
 
 function fillFilters() {
@@ -113,7 +116,10 @@ function renderTable() {
     .map(
       (a) => `
       <tr data-id="${escapeHtml(a.id)}">
-        <td><strong>${escapeHtml(a.role || "Untitled")}</strong></td>
+        <td>
+          <strong>${escapeHtml(a.role || "Untitled")}</strong>
+          ${a.star ? `<svg class="icon-sm" viewBox="0 0 24 24" fill="#d4b53a" stroke="#a8891a" stroke-width="1.5" stroke-linejoin="round" style="vertical-align:-2px;margin-left:4px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>` : ""}
+        </td>
         <td>${escapeHtml(a.company || "")}</td>
         <td>${statusBadge(a.status)}</td>
         <td>${escapeHtml(a.jobType || "")}</td>

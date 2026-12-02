@@ -486,6 +486,21 @@ function detectAppliedThrough(host) {
   return matched || "Company website";
 }
 
+const ICONS = {
+  briefcase:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+  star:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  close:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  check:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  checkCircle:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+  heart:
+    '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'
+};
+
 function showConfirmationPopup(application, source = "form-submit") {
   removeExistingPopup();
 
@@ -494,158 +509,350 @@ function showConfirmationPopup(application, source = "form-submit") {
 
   const root = host.attachShadow({ mode: "open" });
 
-  const optionsHtml = (options, selected) =>
-    options
+  const options = (list, selected) =>
+    list
       .map(
-        (option) =>
-          `<option value="${escapeHtml(option)}" ${
-            option === selected ? "selected" : ""
-          }>${escapeHtml(option)}</option>`
+        (o) =>
+          `<option value="${escapeHtml(o)}" ${
+            o === selected ? "selected" : ""
+          }>${escapeHtml(o)}</option>`
       )
       .join("");
 
+  const sourceLabel =
+    {
+      "form-submit": "Application submitted",
+      manual: "Added manually"
+    }[source] || "Application detected";
+
   root.innerHTML = `
     <style>
-      :root {
-        --bg: #f7f5ee; --surface: #fff; --border: #e8e4d6; --border-strong: #d8d2bf;
-        --ink: #1f1d16; --muted: #7a766a;
-        --accent: #5f7131; --accent-hover: #4e5e28;
-        --radius-sm: 8px; --radius-lg: 16px;
-        --shadow: 0 16px 40px rgba(31,29,22,0.14);
-        --font: "Inter", system-ui, sans-serif;
+      :host {
+        all: initial;
+        --bg: #f7f5ee;
+        --surface: #ffffff;
+        --surface-2: #fbfaf5;
+        --border: #e8e4d6;
+        --border-strong: #d8d2bf;
+        --ink: #1f1d16;
+        --muted: #7a766a;
+        --accent: #5f7131;
+        --accent-hover: #4e5e28;
+        --accent-soft: #f1f3e6;
+        --accent-ink: #3b4719;
+        --radius-sm: 8px;
+        --radius-lg: 18px;
+        --font: "Inter", system-ui, -apple-system, sans-serif;
       }
 
+      * { box-sizing: border-box; }
+
       .overlay {
-        position: fixed; inset: 0; z-index: 2147483647;
-        background: rgba(28,25,23,0.45);
-        display: flex; align-items: center; justify-content: center;
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(31, 29, 22, 0.5);
+        backdrop-filter: blur(4px);
         font-family: var(--font);
+        animation: fade 0.18s ease-out;
       }
 
       .card {
-        width: min(540px, calc(100vw - 32px));
-        max-height: 88vh; overflow-y: auto;
-        background: var(--surface); color: var(--ink);
-        border-radius: var(--radius-lg); box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        width: min(560px, 100%);
+        max-height: 90vh;
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 24px 60px rgba(31, 29, 22, 0.28);
+        overflow: hidden;
+        animation: rise 0.22s ease-out;
       }
 
       .header {
+        position: relative;
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 14px;
         padding: 18px 22px;
         background: linear-gradient(135deg, #5f7131, #3f4c1d);
         color: #fff;
       }
-      .header img { width: 34px; height: 34px; border-radius: 8px; }
 
-      .header h2 { margin: 0; font-size: 17px; font-weight: 650; }
-      .header p { margin: 4px 0 0; font-size: 12px; opacity: 0.85; }
+      .header img {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      }
 
-      .body { padding: 20px 22px; }
-      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .header h2 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+
+      .header p {
+        margin: 2px 0 0;
+        font-size: 12px;
+        opacity: 0.82;
+      }
+
+      .close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+
+      .close:hover { background: rgba(255, 255, 255, 0.26); }
+      .close svg { width: 16px; height: 16px; }
+
+      .body {
+        flex: 1;
+        padding: 20px 22px 8px;
+        overflow-y: auto;
+        background: var(--surface);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 12px;
+      }
+
       .full { grid-column: 1 / -1; }
 
-      label {
-        display: block; margin-bottom: 5px;
-        font-size: 11px; font-weight: 650; letter-spacing: 0.05em;
-        text-transform: uppercase; color: var(--muted);
+      label.lbl {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 10.5px;
+        font-weight: 650;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
       }
 
-      input, select, textarea {
-        width: 100%; padding: 9px 11px; box-sizing: border-box;
-        border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
-        font-size: 13px; font-family: var(--font); color: var(--ink); background: var(--surface);
+      input[type="text"],
+      input[type="date"],
+      select,
+      textarea {
+        width: 100%;
+        padding: 9px 11px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 13px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
       }
 
-      input:focus, select:focus, textarea:focus {
+      input:focus,
+      select:focus,
+      textarea:focus {
         outline: none;
         border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(95,113,49,0.16);
+        box-shadow: 0 0 0 3px rgba(95, 113, 49, 0.16);
       }
 
+      textarea { min-height: 72px; resize: vertical; }
 
-      textarea { min-height: 70px; resize: vertical; }
-
-      .star { background: #f7f5e6; border-color: #e6e0bf; }
-      .star input { width: auto; }
-
-      .footer { background: #fbfaf5; }
-
-      button {
-        padding: 9px 16px; border: 0; border-radius: var(--radius-sm);
-        font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font);
+      .star-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 13px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background: var(--surface-2);
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.15s ease;
+        user-select: none;
       }
-      #dismiss { background: #e7e2da; color: var(--ink); }
-      #save { background: var(--accent); color: #fff; }
-      #save:hover { background: var(--accent-hover); }
+
+      .star-toggle svg { width: 18px; height: 18px; }
+      .star-toggle input { display: none; }
+      .star-toggle span { font-size: 13px; font-weight: 550; }
+
+      .star-toggle:has(input:checked) {
+        border-color: #c9b458;
+        background: #faf5dc;
+        color: #7a5f0c;
+      }
+
+      .star-toggle:has(input:checked) svg { fill: #d4b53a; stroke: #a8891a; }
+
+      .footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 14px 22px;
+        border-top: 1px solid var(--border);
+        background: var(--surface-2);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 16px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        font-family: var(--font);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+
+      .btn svg { width: 15px; height: 15px; }
+      .btn-ghost { background: var(--surface); border-color: var(--border-strong); color: var(--ink); }
+      .btn-ghost:hover { background: var(--bg); }
+      .btn-primary { background: var(--accent); color: #fff; }
+      .btn-primary:hover { background: var(--accent-hover); }
+
+      .credit {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 9px 0 11px;
+        background: var(--surface-2);
+        color: var(--muted);
+        font-size: 11px;
+        opacity: 0.75;
+      }
+
+      .credit svg { width: 11px; height: 11px; color: var(--accent); }
+      .credit a { color: inherit; font-weight: 600; text-decoration: none; }
+      .credit a:hover { color: var(--accent); text-decoration: underline; }
+
+      @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(10px) scale(0.985); }
+        to { opacity: 1; transform: none; }
+      }
+
+      @media (max-width: 520px) {
+        .grid { grid-template-columns: 1fr; }
+      }
     </style>
 
     <div class="overlay">
-      <div class="card">
-      <div class="header">
-        <img src="${chrome.runtime.getURL("icons/icon48.png")}" alt="" />
-        <div>
-          <h2>Track this application</h2>
-          <p>Detected by ${escapeHtml(source)}. Edit anything before saving.</p>
+      <div class="card" role="dialog" aria-label="Track this application">
+        <div class="header">
+          <img src="${chrome.runtime.getURL("icons/icon48.png")}" alt="" />
+          <div>
+            <h2>Track this application</h2>
+          </div>
+          <button class="close" id="close" aria-label="Close">${ICONS.close}</button>
         </div>
-      </div>
 
         <div class="body">
           <div class="grid">
-            <div class="full"><label>Role</label><input id="role" value="${escapeHtml(application.role)}" /></div>
-            <div class="full"><label>Company</label><input id="company" value="${escapeHtml(application.company)}" /></div>
-
-            <div><label>Status</label>
-              <select id="status">
-                ${STATUS_OPTIONS.map((o) => `<option value="${escapeHtml(o)}" ${o === application.status ? "selected" : ""}>${escapeHtml(o)}</option>`).join("")}
-              </select>
+            <div class="full">
+              <label class="lbl">Role</label>
+              <input type="text" id="role" value="${escapeHtml(application.role)}" />
             </div>
 
-            <div><label>Job type</label>
-              <select id="jobType">
-                ${JOB_TYPE_OPTIONS.map((o) => `<option value="${escapeHtml(o)}" ${o === application.jobType ? "selected" : ""}>${escapeHtml(o)}</option>`).join("")}
-              </select>
+            <div class="full">
+              <label class="lbl">Company</label>
+              <input type="text" id="company" value="${escapeHtml(application.company)}" />
             </div>
 
-            <div><label>Work mode</label>
-              <select id="workMode">
-                ${WORK_MODE_OPTIONS.map((o) => `<option value="${escapeHtml(o)}" ${o === application.workMode ? "selected" : ""}>${escapeHtml(o)}</option>`).join("")}
-              </select>
+            <div>
+              <label class="lbl">Status</label>
+              <select id="status">${options(STATUS_OPTIONS, application.status)}</select>
             </div>
 
-            <div><label>Application date</label>
-              <input id="date" type="date" value="${escapeHtml(application.date)}" />
+            <div>
+              <label class="lbl">Job type</label>
+              <select id="jobType">${options(JOB_TYPE_OPTIONS, application.jobType)}</select>
             </div>
 
-            <div class="full"><label>Location</label><input id="location" value="${escapeHtml(application.location)}" /></div>
-            <div class="full"><label>Applied through</label><input id="through" value="${escapeHtml(application.through)}" /></div>
-            <div class="full"><label>Job posting link</label><input id="link" value="${escapeHtml(application.link)}" /></div>
-            <div class="full"><label>Contact person and details</label><input id="contact" value="${escapeHtml(application.contact)}" /></div>
-            <div class="full"><label>Notes</label><textarea id="notes">${escapeHtml(application.notes)}</textarea></div>
-
-            <div class="star full">
-              <input id="star" type="checkbox" />
-              <label for="star" style="margin:0;">⭐ Mark as a great company</label>
+            <div>
+              <label class="lbl">Work mode</label>
+              <select id="workMode">${options(WORK_MODE_OPTIONS, application.workMode)}</select>
             </div>
+
+            <div>
+              <label class="lbl">Application date</label>
+              <input type="date" id="date" value="${escapeHtml(application.date)}" />
+            </div>
+
+            <div class="full">
+              <label class="lbl">Location</label>
+              <input type="text" id="location" value="${escapeHtml(application.location)}" />
+            </div>
+
+            <div class="full">
+              <label class="lbl">Applied through</label>
+              <input type="text" id="through" value="${escapeHtml(application.through)}" />
+            </div>
+
+            <div class="full">
+              <label class="lbl">Job posting link</label>
+              <input type="text" id="link" value="${escapeHtml(application.link)}" />
+            </div>
+
+            <div class="full">
+              <label class="lbl">Contact person and details</label>
+              <input type="text" id="contact" value="${escapeHtml(application.contact)}" />
+            </div>
+
+            <div class="full">
+              <label class="lbl">Notes</label>
+              <textarea id="notes">${escapeHtml(application.notes)}</textarea>
+            </div>
+
+            <label class="star-toggle full">
+              <input type="checkbox" id="star" />
+              ${ICONS.star}
+              <span>Great company</span>
+            </label>
           </div>
         </div>
 
         <div class="footer">
-          <button id="dismiss">Dismiss</button>
-          <button id="save">Save & track</button>
+          <button class="btn btn-ghost" id="dismiss">Dismiss</button>
+          <button class="btn btn-primary" id="save">${ICONS.check}Save and track</button>
+        </div>
+
+        <div class="credit">
+          Made with ${ICONS.heart} by
+          <a href="https://nehuls.space/" target="_blank" rel="noopener noreferrer">nehul</a>
         </div>
       </div>
     </div>
   `;
 
-  root.getElementById("dismiss").addEventListener("click", () => {
-    host.remove();
-  });
+  const dismiss = () => host.remove();
 
-  root.querySelector(".overlay").addEventListener("click", (event) => {
+  root.getElementById("dismiss").addEventListener("click", dismiss);
+  root.getElementById("close").addEventListener("click", dismiss);
+
+  root.querySelector(".overlay").addEventListener("mousedown", (event) => {
     if (event.target.classList.contains("overlay")) {
-      host.remove();
+      dismiss();
     }
   });
 
@@ -672,61 +879,67 @@ function showConfirmationPopup(application, source = "form-submit") {
 
     host.remove();
 
-    if (response?.ok) {
-      showToast(`Saved locally. ${response.notion?.message || ""}`);
-    } else {
-      showToast(`Could not save: ${response?.error || "unknown error"}`);
-    }
+    showToast(
+      response?.ok
+        ? response.notion?.message || "Application saved."
+        : `Could not save: ${response?.error || "unknown error"}`,
+      response?.ok ? "success" : "error"
+    );
   });
 
   document.documentElement.appendChild(host);
 }
 
-function removeExistingPopup() {
-  document.getElementById("job-tracker-extension-host")?.remove();
-}
-
-function showToast(message) {
+function showToast(message, type = "success") {
   const host = document.createElement("div");
   const root = host.attachShadow({ mode: "open" });
 
+  const color = type === "success" ? "#5f7131" : "#b91c1c";
+
   root.innerHTML = `
     <style>
-      :host { all: initial; font-family: Inter, system-ui, sans-serif; }
+      :host { all: initial; }
 
       .toast {
         position: fixed;
-        bottom: 22px;
         right: 22px;
+        bottom: 22px;
         z-index: 2147483647;
         display: flex;
         align-items: center;
-        gap: 9px;
+        gap: 10px;
         max-width: 380px;
-        padding: 11px 14px;
-        background: #101828;
-        color: #fff;
-        font-size: 13px;
-        border-radius: 10px;
-        box-shadow: 0 12px 30px rgba(16, 24, 40, 0.28);
+        padding: 12px 16px;
+        background: #ffffff;
+        color: #1f1d16;
+        border: 1px solid #e8e4d6;
+        border-left: 3px solid ${color};
+        border-radius: 12px;
+        box-shadow: 0 12px 32px rgba(31, 29, 22, 0.18);
+        font: 13px/1.4 "Inter", system-ui, sans-serif;
+        animation: enter 0.2s ease-out;
       }
 
-      .dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #22c55e;
+      .toast svg { flex: none; width: 18px; height: 18px; color: ${color}; }
+
+      @keyframes enter {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: none; }
       }
     </style>
 
     <div class="toast">
-      <div class="dot"></div>
-      <div>${escapeHtml(message)}</div>
+      ${type === "success" ? ICONS.checkCircle : ICONS.close}
+      <span>${escapeHtml(message)}</span>
     </div>
   `;
 
   document.documentElement.appendChild(host);
   setTimeout(() => host.remove(), 5000);
+}
+
+function removeExistingPopup() {
+  document.getElementById("job-tracker-extension-host")?.remove();
 }
 
 function escapeHtml(value) {

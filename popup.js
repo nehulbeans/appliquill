@@ -62,7 +62,7 @@ async function loadApplications() {
         <div class="app-company">${escapeHtml(app.company || "")}</div>
         <div class="app-badges">
           <span class="badge">${escapeHtml(app.status || "No status")}</span>
-          ${app.star ? `<span class="badge badge-star">⭐ Great company</span>` : ""}
+          ${app.star ? `<span class="badge badge-star"><svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Great company</span>` : ""}
         </div>
         <div class="app-meta">
           ${escapeHtml(app.date || "")} · ${escapeHtml(app.through || "")}

@@ -21,10 +21,11 @@
               <div class="sub">Track, filter, and sync every application.</div>
             </div>
           </div>
-        <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="sync" class="btn btn-primary">Sync Notion</button>
-          <button id="export" class="btn btn-secondary">Export backup</button>
-        </div>
+          <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="settings" class="btn btn-secondary">Settings</button>
+            <button id="sync" class="btn btn-primary">Sync Notion</button>
+            <button id="export" class="btn btn-secondary">Export backup</button>
+          </div>
       </div>
 
       <div class="stats" id="stats"></div>
@@ -99,10 +100,13 @@
               <label>Notes</label><textarea id="editNotes"></textarea>
             </div>
             <div class="field full" style="grid-column:1/-1;">
-              <label style="display:flex;align-items:center;gap:8px;">
-                <input id="editStar" type="checkbox" style="width:auto;" />
-                ⭐ Great company
-              </label>
+                <label style="display:flex;align-items:center;gap:8px;">
+                  <input id="editStar" type="checkbox" style="width:auto;" />
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#a8891a;">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  Great company
+                </label>
             </div>
           </div>
           <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
@@ -112,6 +116,15 @@
         </div>
       </div>
     </div>
+
+    <footer class="site-footer">
+      Made with
+      <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-label="love">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+      </svg>
+      by
+      <a href="https://nehuls.space/" target="_blank" rel="noopener noreferrer">nehul</a>
+    </footer>
 
     <script src="dashboard.js"></script>
   </body>

@@ -13,31 +13,37 @@
 
   <body>
     <div class="page">
-      <div class="page-header">
+        <div class="page-header">
           <div style="display:flex;align-items:center;gap:14px;">
             <img src="icons/icon48.png" alt="" style="width:44px;height:44px;border-radius:11px;box-shadow:var(--shadow);" />
             <div>
-              <h1>Job Applications</h1>
-              <div class="sub">Track, filter, and sync every application.</div>
+              <h1>Settings</h1>
+              <div class="sub">Notion connection, profile, learned answers, and backup.</div>
             </div>
           </div>
-      </div>
+          <button id="openDashboard" class="btn btn-secondary">Open dashboard</button>
+        </div>
 
-      <div class="card card-pad section">
-        <div class="section-title">Notion</div>
-        <div class="field">
-          <label>Integration token</label>
-          <input id="notionToken" type="password" placeholder="secret_..." />
+        <div class="card card-pad section">
+          <div class="section-title">Notion</div>
+
+          <div class="field">
+            <label>Integration token</label>
+            <input id="notionToken" type="password" placeholder="secret_..." />
+          </div>
+
+          <div class="field">
+            <label>Data source ID</label>
+            <input id="notionDatabaseId" placeholder="32-character data source ID" />
+          </div>
+
+          <button id="testNotion" class="btn btn-primary">Test connection</button>
+          <button id="diagnoseNotion" class="btn btn-secondary" style="margin-left:8px;">
+            Run full diagnostic
+          </button>
+
+          <div id="notionMessage" class="message result-box"></div>
         </div>
-        <div class="field">
-          <label>Data source ID</label>
-          <input id="notionDatabaseId" placeholder="32-character data source ID" />
-        </div>
-        <button id="testNotion" class="btn btn-primary">Test connection</button>
-        <button id="diagnoseNotion" class="btn btn-secondary" style="margin-left:8px;">
-          Run full diagnostic
-        </button>
-      </div>
 
       <div class="card card-pad section">
         <div class="section-title">Profile</div>
@@ -75,10 +81,20 @@
           Import backup
         </label>
         <input id="importBackup" type="file" accept="application/json" style="display:none;" />
+
+        <div id="backupMessage" class="message result-box"></div>
       </div>
 
-      <div id="message" class="message"></div>
     </div>
+
+    <footer class="site-footer">
+      Made with
+      <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-label="love">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+      </svg>
+      by
+      <a href="https://nehuls.space/" target="_blank" rel="noopener noreferrer">nehul</a>
+    </footer>
 
     <script src="options.js"></script>
   </body>
