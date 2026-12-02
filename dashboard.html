@@ -3,283 +3,50 @@
   <head>
     <meta charset="UTF-8" />
     <title>Job Applications</title>
-    <style>
-      * {
-        box-sizing: border-box;
-      }
-
-      body {
-        margin: 0;
-        background: #f1f5f9;
-        color: #0f172a;
-        font-family: system-ui, -apple-system, sans-serif;
-      }
-
-      header {
-        padding: 20px 28px;
-        background: white;
-        border-bottom: 1px solid #e2e8f0;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-      }
-
-      h1 {
-        margin: 0;
-        font-size: 22px;
-      }
-
-      .toolbar {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-
-      input,
-      select {
-        padding: 9px 11px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font-size: 13px;
-        background: white;
-      }
-
-      button {
-        padding: 9px 14px;
-        border: 0;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-      }
-
-      .primary {
-        background: #2563eb;
-        color: white;
-      }
-
-      .secondary {
-        background: #e2e8f0;
-        color: #0f172a;
-      }
-
-      main {
-        padding: 20px 28px;
-      }
-
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-        gap: 12px;
-        margin-bottom: 18px;
-      }
-
-      .stat {
-        background: white;
-        padding: 14px;
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-      }
-
-      .stat-value {
-        font-size: 24px;
-        font-weight: 800;
-      }
-
-      .stat-label {
-        color: #64748b;
-        font-size: 12px;
-      }
-
-      .table-card {
-        background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        overflow: hidden;
-      }
-
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 13px;
-      }
-
-      th,
-      td {
-        padding: 12px;
-        text-align: left;
-        border-bottom: 1px solid #e2e8f0;
-        vertical-align: top;
-      }
-
-      th {
-        background: #f8fafc;
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #64748b;
-      }
-
-      tr:hover td {
-        background: #f8fafc;
-      }
-
-      .badge {
-        display: inline-block;
-        padding: 3px 8px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 600;
-        background: #eff6ff;
-        color: #1d4ed8;
-        white-space: nowrap;
-      }
-
-      .badge.applied {
-        background: #dbeafe;
-        color: #1d4ed8;
-      }
-
-      .badge.interview {
-        background: #fef3c7;
-        color: #b45309;
-      }
-
-      .badge.offer {
-        background: #dcfce7;
-        color: #166534;
-      }
-
-      .badge.rejected {
-        background: #fee2e2;
-        color: #b91c1c;
-      }
-
-      .link {
-        color: #2563eb;
-        text-decoration: none;
-        word-break: break-all;
-      }
-
-      .actions {
-        display: flex;
-        gap: 6px;
-      }
-
-      .small {
-        padding: 6px 10px;
-        font-size: 12px;
-        border-radius: 6px;
-      }
-
-      .edit {
-        background: #eff6ff;
-        color: #1d4ed8;
-      }
-
-      .delete {
-        background: #fee2e2;
-        color: #b91c1c;
-      }
-
-      .empty {
-        padding: 40px;
-        text-align: center;
-        color: #64748b;
-      }
-
-      .editor {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.45);
-        align-items: center;
-        justify-content: center;
-        z-index: 100;
-      }
-
-      .editor.visible {
-        display: flex;
-      }
-
-      .editor-card {
-        width: min(640px, calc(100vw - 32px));
-        max-height: 88vh;
-        overflow-y: auto;
-        background: white;
-        border-radius: 16px;
-        padding: 20px;
-      }
-
-      .editor-card h2 {
-        margin: 0 0 14px;
-      }
-
-      .fields {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-      }
-
-      .full {
-        grid-column: 1 / -1;
-      }
-
-      label {
-        display: block;
-        margin-bottom: 4px;
-        font-size: 11px;
-        font-weight: 700;
-        color: #64748b;
-        text-transform: uppercase;
-      }
-
-      .editor-card input,
-      .editor-card select,
-      .editor-card textarea {
-        width: 100%;
-        padding: 9px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font-size: 13px;
-      }
-
-      .editor-card textarea {
-        min-height: 80px;
-      }
-
-      .editor-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 8px;
-        margin-top: 16px;
-      }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
   </head>
 
   <body>
-    <header>
-      <h1>Job Applications</h1>
-
-      <div class="toolbar">
-        <input id="search" placeholder="Search role, company, notes…" />
-        <select id="statusFilter">
-          <option value="">All statuses</option>
-        </select>
-        <select id="jobTypeFilter">
-          <option value="">All job types</option>
-        </select>
-        <button id="sync" class="primary">Sync Notion</button>
-        <button id="export" class="secondary">Export backup</button>
+    <div class="page">
+      <div class="page-header">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <img src="icons/icon48.png" alt="" style="width:44px;height:44px;border-radius:11px;box-shadow:var(--shadow);" />
+            <div>
+              <h1>Job Applications</h1>
+              <div class="sub">Track, filter, and sync every application.</div>
+            </div>
+          </div>
+        <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="sync" class="btn btn-primary">Sync Notion</button>
+          <button id="export" class="btn btn-secondary">Export backup</button>
+        </div>
       </div>
-    </header>
 
-    <main>
       <div class="stats" id="stats"></div>
 
-      <div class="table-card">
+      <div class="card card-pad" style="margin-bottom:16px;">
+        <div class="grid-3">
+          <div class="field" style="margin:0;">
+            <label>Search</label>
+            <input id="search" placeholder="Role, company, notes…" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Status</label>
+            <select id="statusFilter"><option value="">All statuses</option></select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Job type</label>
+            <select id="jobTypeFilter"><option value="">All job types</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
@@ -289,91 +56,59 @@
               <th>Type</th>
               <th>Mode</th>
               <th>Date</th>
-              <th>Source</th>
               <th>Link</th>
               <th></th>
             </tr>
           </thead>
           <tbody id="tableBody"></tbody>
         </table>
-
-        <div id="empty" class="empty" style="display:none;">
+        <div id="empty" class="empty" style="display:none;border:0;border-radius:0;">
           No applications match the current filters.
         </div>
       </div>
-    </main>
+    </div>
 
-    <div id="editor" class="editor">
-      <div class="editor-card">
-        <h2>Edit application</h2>
-
-        <div class="fields">
-          <div class="full">
-            <label>Role</label>
-            <input id="editRole" />
+    <div id="editor" class="editor-overlay" style="display:none;position:fixed;inset:0;background:rgba(28,25,23,0.45);align-items:center;justify-content:center;z-index:100;">
+      <div class="card" style="width:min(620px,calc(100vw - 32px));max-height:88vh;overflow-y:auto;">
+        <div class="card-pad">
+          <h2 style="margin-bottom:16px;">Edit application</h2>
+          <div class="grid-2">
+            <div class="field full" style="grid-column:1/-1;">
+              <label>Role</label><input id="editRole" />
+            </div>
+            <div class="field full" style="grid-column:1/-1;">
+              <label>Company</label><input id="editCompany" />
+            </div>
+            <div class="field"><label>Status</label><select id="editStatus"></select></div>
+            <div class="field"><label>Job type</label><select id="editJobType"></select></div>
+            <div class="field"><label>Work mode</label><select id="editWorkMode"></select></div>
+            <div class="field"><label>Date</label><input id="editDate" type="date" /></div>
+            <div class="field full" style="grid-column:1/-1;">
+              <label>Location</label><input id="editLocation" />
+            </div>
+            <div class="field full" style="grid-column:1/-1;">
+              <label>Applied through</label><input id="editThrough" />
+            </div>
+            <div class="field full" style="grid-column:1/-1;">
+              <label>Job link</label><input id="editLink" />
+            </div>
+            <div class="field full" style="grid-column:1/-1;">
+              <label>Contact</label><input id="editContact" />
+            </div>
+            <div class="field full" style="grid-column:1/-1;">
+              <label>Notes</label><textarea id="editNotes"></textarea>
+            </div>
+            <div class="field full" style="grid-column:1/-1;">
+              <label style="display:flex;align-items:center;gap:8px;">
+                <input id="editStar" type="checkbox" style="width:auto;" />
+                ⭐ Great company
+              </label>
+            </div>
           </div>
-
-          <div class="full">
-            <label>Company</label>
-            <input id="editCompany" />
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+            <button id="cancelEdit" class="btn btn-secondary">Cancel</button>
+            <button id="saveEdit" class="btn btn-primary">Save & sync</button>
           </div>
-
-          <div>
-            <label>Status</label>
-            <select id="editStatus"></select>
-          </div>
-
-          <div>
-            <label>Job type</label>
-            <select id="editJobType"></select>
-          </div>
-
-          <div>
-            <label>Work mode</label>
-            <select id="editWorkMode"></select>
-          </div>
-
-          <div>
-            <label>Date</label>
-            <input id="editDate" type="date" />
-          </div>
-
-          <div class="full">
-            <label>Location</label>
-            <input id="editLocation" />
-          </div>
-
-          <div class="full">
-            <label>Applied through</label>
-            <input id="editThrough" />
-          </div>
-
-          <div class="full">
-            <label>Job link</label>
-            <input id="editLink" />
-          </div>
-
-          <div class="full">
-            <label>Contact</label>
-            <input id="editContact" />
-          </div>
-
-          <div class="full">
-            <label>Notes</label>
-            <textarea id="editNotes"></textarea>
-          </div>
-
-          <div class="full">
-            <label style="display:flex;align-items:center;gap:8px;">
-              <input id="editStar" type="checkbox" style="width:auto;" />
-              ⭐ Great company
-            </label>
-          </div>
-        </div>
-
-        <div class="editor-actions">
-          <button id="cancelEdit" class="secondary">Cancel</button>
-          <button id="saveEdit" class="primary">Save & sync</button>
         </div>
       </div>
     </div>

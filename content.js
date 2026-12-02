@@ -506,182 +506,123 @@ function showConfirmationPopup(application, source = "form-submit") {
 
   root.innerHTML = `
     <style>
+      :root {
+        --bg: #f7f5ee; --surface: #fff; --border: #e8e4d6; --border-strong: #d8d2bf;
+        --ink: #1f1d16; --muted: #7a766a;
+        --accent: #5f7131; --accent-hover: #4e5e28;
+        --radius-sm: 8px; --radius-lg: 16px;
+        --shadow: 0 16px 40px rgba(31,29,22,0.14);
+        --font: "Inter", system-ui, sans-serif;
+      }
+
       .overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 2147483647;
-        background: rgba(15, 23, 42, 0.45);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-family: system-ui, -apple-system, sans-serif;
+        position: fixed; inset: 0; z-index: 2147483647;
+        background: rgba(28,25,23,0.45);
+        display: flex; align-items: center; justify-content: center;
+        font-family: var(--font);
       }
 
       .card {
-        width: min(520px, calc(100vw - 32px));
-        max-height: 88vh;
-        overflow-y: auto;
-        background: white;
-        color: #0f172a;
-        border-radius: 16px;
-        box-shadow: 0 25px 60px rgba(15, 23, 42, 0.35);
+        width: min(540px, calc(100vw - 32px));
+        max-height: 88vh; overflow-y: auto;
+        background: var(--surface); color: var(--ink);
+        border-radius: var(--radius-lg); box-shadow: var(--shadow);
       }
 
       .header {
-        padding: 18px 20px;
-        background: linear-gradient(135deg, #2563eb, #7c3aed);
-        color: white;
-      }
-
-      .header h2 { margin: 0; font-size: 17px; }
-      .header p { margin: 4px 0 0; font-size: 12px; opacity: 0.85; }
-      .body { padding: 18px 20px; }
-
-      .grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
+        display: flex;
+        align-items: center;
         gap: 12px;
+        padding: 18px 22px;
+        background: linear-gradient(135deg, #5f7131, #3f4c1d);
+        color: #fff;
       }
+      .header img { width: 34px; height: 34px; border-radius: 8px; }
+
+      .header h2 { margin: 0; font-size: 17px; font-weight: 650; }
+      .header p { margin: 4px 0 0; font-size: 12px; opacity: 0.85; }
+
+      .body { padding: 20px 22px; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .full { grid-column: 1 / -1; }
 
       label {
-        display: block;
-        margin-bottom: 4px;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #64748b;
+        display: block; margin-bottom: 5px;
+        font-size: 11px; font-weight: 650; letter-spacing: 0.05em;
+        text-transform: uppercase; color: var(--muted);
       }
 
       input, select, textarea {
-        width: 100%;
-        padding: 9px 10px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font-size: 13px;
-        color: #0f172a;
-        background: #f8fafc;
-        box-sizing: border-box;
+        width: 100%; padding: 9px 11px; box-sizing: border-box;
+        border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+        font-size: 13px; font-family: var(--font); color: var(--ink); background: var(--surface);
       }
 
       input:focus, select:focus, textarea:focus {
-        outline: 2px solid #2563eb;
-        outline-offset: 1px;
-        background: white;
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(95,113,49,0.16);
       }
+
 
       textarea { min-height: 70px; resize: vertical; }
-      .full { grid-column: 1 / -1; }
 
-      .star {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-top: 4px;
-        padding: 10px;
-        background: #fffbeb;
-        border: 1px solid #fde68a;
-        border-radius: 8px;
-      }
-
+      .star { background: #f7f5e6; border-color: #e6e0bf; }
       .star input { width: auto; }
 
-      .footer {
-        display: flex;
-        justify-content: flex-end;
-        gap: 8px;
-        padding: 14px 20px;
-        border-top: 1px solid #e2e8f0;
-        background: #f8fafc;
-      }
+      .footer { background: #fbfaf5; }
 
       button {
-        padding: 10px 16px;
-        border: 0;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
+        padding: 9px 16px; border: 0; border-radius: var(--radius-sm);
+        font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font);
       }
-
-      #dismiss { background: #e2e8f0; color: #0f172a; }
-      #save { background: #2563eb; color: white; }
+      #dismiss { background: #e7e2da; color: var(--ink); }
+      #save { background: var(--accent); color: #fff; }
+      #save:hover { background: var(--accent-hover); }
     </style>
 
     <div class="overlay">
       <div class="card">
-        <div class="header">
+      <div class="header">
+        <img src="${chrome.runtime.getURL("icons/icon48.png")}" alt="" />
+        <div>
           <h2>Track this application</h2>
           <p>Detected by ${escapeHtml(source)}. Edit anything before saving.</p>
         </div>
+      </div>
 
         <div class="body">
           <div class="grid">
-            <div class="full">
-              <label>Role</label>
-              <input id="role" value="${escapeHtml(application.role)}" />
+            <div class="full"><label>Role</label><input id="role" value="${escapeHtml(application.role)}" /></div>
+            <div class="full"><label>Company</label><input id="company" value="${escapeHtml(application.company)}" /></div>
+
+            <div><label>Status</label>
+              <select id="status">
+                ${STATUS_OPTIONS.map((o) => `<option value="${escapeHtml(o)}" ${o === application.status ? "selected" : ""}>${escapeHtml(o)}</option>`).join("")}
+              </select>
             </div>
 
-            <div class="full">
-              <label>Company</label>
-              <input id="company" value="${escapeHtml(application.company)}" />
+            <div><label>Job type</label>
+              <select id="jobType">
+                ${JOB_TYPE_OPTIONS.map((o) => `<option value="${escapeHtml(o)}" ${o === application.jobType ? "selected" : ""}>${escapeHtml(o)}</option>`).join("")}
+              </select>
             </div>
 
-            <div>
-              <label>Status</label>
-              <select id="status">${optionsHtml(
-                STATUS_OPTIONS,
-                application.status
-              )}</select>
+            <div><label>Work mode</label>
+              <select id="workMode">
+                ${WORK_MODE_OPTIONS.map((o) => `<option value="${escapeHtml(o)}" ${o === application.workMode ? "selected" : ""}>${escapeHtml(o)}</option>`).join("")}
+              </select>
             </div>
 
-            <div>
-              <label>Job type</label>
-              <select id="jobType">${optionsHtml(
-                JOB_TYPE_OPTIONS,
-                application.jobType
-              )}</select>
+            <div><label>Application date</label>
+              <input id="date" type="date" value="${escapeHtml(application.date)}" />
             </div>
 
-            <div>
-              <label>Work mode</label>
-              <select id="workMode">${optionsHtml(
-                WORK_MODE_OPTIONS,
-                application.workMode
-              )}</select>
-            </div>
-
-            <div>
-              <label>Application date</label>
-              <input id="date" type="date" value="${escapeHtml(
-                application.date
-              )}" />
-            </div>
-
-            <div class="full">
-              <label>Location</label>
-              <input id="location" value="${escapeHtml(application.location)}" />
-            </div>
-
-            <div class="full">
-              <label>Applied through</label>
-              <input id="through" value="${escapeHtml(application.through)}" />
-            </div>
-
-            <div class="full">
-              <label>Job posting link</label>
-              <input id="link" value="${escapeHtml(application.link)}" />
-            </div>
-
-            <div class="full">
-              <label>Contact person and details</label>
-              <input id="contact" value="${escapeHtml(application.contact)}" />
-            </div>
-
-            <div class="full">
-              <label>Notes</label>
-              <textarea id="notes">${escapeHtml(application.notes)}</textarea>
-            </div>
+            <div class="full"><label>Location</label><input id="location" value="${escapeHtml(application.location)}" /></div>
+            <div class="full"><label>Applied through</label><input id="through" value="${escapeHtml(application.through)}" /></div>
+            <div class="full"><label>Job posting link</label><input id="link" value="${escapeHtml(application.link)}" /></div>
+            <div class="full"><label>Contact person and details</label><input id="contact" value="${escapeHtml(application.contact)}" /></div>
+            <div class="full"><label>Notes</label><textarea id="notes">${escapeHtml(application.notes)}</textarea></div>
 
             <div class="star full">
               <input id="star" type="checkbox" />

@@ -2,238 +2,107 @@
 <html>
   <head>
     <meta charset="UTF-8" />
+    <link rel="stylesheet" href="styles.css" />
     <style>
-      * {
-        box-sizing: border-box;
-      }
-
       body {
-        width: 400px;
-        max-height: 600px;
-        margin: 0;
-        background: #f8fafc;
-        color: #0f172a;
-        font-family: system-ui, -apple-system, sans-serif;
-        font-size: 13px;
+        width: 380px;
+        min-height: 420px;
       }
 
-      header {
-        padding: 16px;
-        background: linear-gradient(135deg, #2563eb, #7c3aed);
-        color: white;
+      .popup-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 20px 16px;
+        background: linear-gradient(135deg, #5f7131, #3f4c1d);
+        color: #fff;
       }
 
-      h1 {
-        margin: 0;
+      .popup-header img {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      }
+
+      .popup-header h1 {
         font-size: 17px;
       }
 
-      .subtitle {
+      .popup-header .sub {
         margin-top: 3px;
         font-size: 12px;
         opacity: 0.85;
       }
 
-      main {
-        padding: 14px;
-        overflow-y: auto;
+      .popup-body {
+        padding: 16px 20px 20px;
       }
 
       .actions {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
-        margin-bottom: 14px;
+        margin-bottom: 16px;
       }
 
-      button {
-        padding: 10px;
-        border: 0;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-      }
-
-      .primary {
-        background: #2563eb;
-        color: white;
-      }
-
-      .secondary {
-        background: #e2e8f0;
-        color: #0f172a;
-      }
-
-      .danger {
-        background: #fee2e2;
-        color: #b91c1c;
-      }
-
-      .status {
-        margin-bottom: 12px;
-        padding: 10px;
-        border-radius: 8px;
-        background: #e0f2fe;
-        color: #075985;
-        display: none;
-      }
-
-      .status.visible {
-        display: block;
-      }
-
-      .application {
-        background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 12px;
+      .app-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 14px;
         margin-bottom: 10px;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+        box-shadow: var(--shadow-sm);
       }
 
-      .top {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 10px;
+      .app-title {
+        font-weight: 650;
+        font-size: 13px;
       }
 
-      .title {
-        font-weight: 700;
-        font-size: 14px;
+      .app-company {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 1px;
       }
 
-      .company {
-        color: #475569;
-        margin-top: 2px;
+      .app-meta {
+        margin-top: 8px;
+        font-size: 11px;
+        color: var(--muted);
       }
 
-      .badges {
+      .app-badges {
         display: flex;
         flex-wrap: wrap;
         gap: 5px;
         margin-top: 8px;
       }
-
-      .badge {
-        padding: 3px 8px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 600;
-        background: #eff6ff;
-        color: #1d4ed8;
-      }
-
-      .badge.status {
-        background: #ecfdf5;
-        color: #047857;
-      }
-
-      .badge.star {
-        background: #fef3c7;
-        color: #b45309;
-      }
-
-      .meta {
-        margin-top: 8px;
-        color: #64748b;
-        font-size: 11px;
-      }
-
-      .row {
-        display: flex;
-        gap: 6px;
-        margin-top: 10px;
-      }
-
-      .small {
-        flex: 1;
-        padding: 6px;
-        border: 0;
-        border-radius: 6px;
-        font-size: 12px;
-        cursor: pointer;
-      }
-
-      .edit {
-        background: #eff6ff;
-        color: #1d4ed8;
-      }
-
-      .delete {
-        background: #fee2e2;
-        color: #b91c1c;
-      }
-
-      .empty {
-        padding: 24px;
-        text-align: center;
-        color: #64748b;
-        background: white;
-        border: 1px dashed #cbd5e1;
-        border-radius: 10px;
-      }
-
-      .editor {
-        display: none;
-        margin-top: 10px;
-        padding-top: 10px;
-        border-top: 1px solid #e2e8f0;
-      }
-
-      .editor.visible {
-        display: block;
-      }
-
-      .editor label {
-        display: block;
-        margin: 8px 0 3px;
-        font-weight: 600;
-      }
-
-      .editor input,
-      .editor select,
-      .editor textarea {
-        width: 100%;
-        padding: 7px;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        font-size: 12px;
-      }
-
-      .editor textarea {
-        min-height: 55px;
-      }
-
-      .two {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
     </style>
   </head>
 
   <body>
-    <header>
-      <h1>Job Tracker</h1>
-      <div class="subtitle">Applications · Autofill · Notion sync</div>
-    </header>
-
-    <main>
-      <div class="actions">
-        <button id="autofill" class="primary">Autofill page</button>
-        <button id="sync" class="secondary">Sync Notion</button>
-        <button id="settings" class="secondary">Settings</button>
-        <button id="export" class="secondary">Export backup</button>
-        <button id="dashboard" class="secondary">Open applications dashboard</button>
-        <button id="trackPage" class="primary">Track this page manually</button>
+      <div class="popup-header">
+        <img src="icons/icon48.png" alt="" />
+        <div>
+          <h1>Job Tracker</h1>
+          <div class="sub">Applications · Autofill · Notion sync</div>
+        </div>
       </div>
 
-      <div id="status" class="status"></div>
+    <div class="popup-body">
+      <div class="actions">
+        <button id="autofill" class="btn btn-primary">Autofill page</button>
+        <button id="trackPage" class="btn btn-secondary">Track page</button>
+        <button id="dashboard" class="btn btn-secondary">Dashboard</button>
+        <button id="settings" class="btn btn-secondary">Settings</button>
+      </div>
 
+      <div id="status" class="message"></div>
+
+      <div class="section-title" style="margin-top:18px;">Recent applications</div>
       <div id="applications"></div>
-    </main>
+    </div>
 
     <script src="popup.js"></script>
   </body>

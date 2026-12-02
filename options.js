@@ -1,52 +1,36 @@
 const PROFILE_FIELDS = [
-  "firstName",
-  "lastName",
-  "fullName",
-  "email",
-  "phone",
-  "linkedin",
-  "github",
-  "portfolio",
-  "city",
-  "country",
-  "college",
-  "degree",
-  "graduationYear"
+  "firstName", "lastName", "fullName", "email", "phone", "linkedin",
+  "github", "portfolio", "city", "country", "college", "degree", "graduationYear"
 ];
 
 document.addEventListener("DOMContentLoaded", loadSettings);
 
 document.getElementById("testNotion").addEventListener("click", testNotion);
+document.getElementById("diagnoseNotion").addEventListener("click", diagnoseNotion);
 document.getElementById("exportBackup").addEventListener("click", exportBackup);
 document.getElementById("importBackup").addEventListener("change", importBackup);
 
 async function loadSettings() {
   const storage = await chrome.storage.local.get([
-    "notionToken",
-    "notionDatabaseId",
-    "profile",
-    "memory"
+    "notionToken", "notionDatabaseId", "profile", "memory"
   ]);
 
   document.getElementById("notionToken").value = storage.notionToken || "";
-  document.getElementById("notionDatabaseId").value =
-    storage.notionDatabaseId || "";
+  document.getElementById("notionDatabaseId").value = storage.notionDatabaseId || "";
 
   const profile = storage.profile || {};
-
-  for (const field of PROFILE_FIELDS) {
-    document.getElementById(field).value = profile[field] || "";
-  }
+  PROFILE_FIELDS.forEach((f) => {
+    document.getElementById(f).value = profile[f] || "";
+  });
 
   renderLearnedAnswers(storage.memory || {});
 }
 
 async function saveSettings() {
   const profile = {};
-
-  for (const field of PROFILE_FIELDS) {
-    profile[field] = document.getElementById(field).value.trim();
-  }
+  PROFILE_FIELDS.forEach((f) => {
+    profile[f] = document.getElementById(f).value.trim();
+  });
 
   await chrome.storage.local.set({
     notionToken: document.getElementById("notionToken").value.trim(),
@@ -62,11 +46,7 @@ document.querySelectorAll("input").forEach((input) => {
 
 async function testNotion() {
   await saveSettings();
-
-  const storage = await chrome.storage.local.get([
-    "notionToken",
-    "notionDatabaseId"
-  ]);
+  const storage = await chrome.storage.local.get(["notionToken", "notionDatabaseId"]);
 
   if (!storage.notionToken || !storage.notionDatabaseId) {
     showMessage("Add both the Notion token and data source ID.", "error");
@@ -77,7 +57,6 @@ async function testNotion() {
     const response = await fetch(
       `https://api.notion.com/v1/data_sources/${storage.notionDatabaseId}`,
       {
-        method: "GET",
         headers: {
           Authorization: `Bearer ${storage.notionToken}`,
           "Notion-Version": "2026-03-11"
@@ -87,52 +66,44 @@ async function testNotion() {
 
     if (!response.ok) {
       const error = await response.text();
-      showMessage(
-        `Notion connection failed: ${response.status}. ${error}`,
-        "error"
-      );
+      showMessage(`Notion connection failed: ${response.status}. ${error}`, "error");
       return;
     }
 
-    const dataSource = await response.json();
-
-    showMessage(
-      `Notion connection successful. Data source: ${
-        dataSource?.title?.[0]?.plain_text || dataSource.id
-      }`,
-      "success"
-    );
+    showMessage("Notion connection successful.", "success");
   } catch (error) {
     showMessage(`Notion connection failed: ${error.message}`, "error");
   }
 }
 
-async function exportBackup() {
-  const response = await chrome.runtime.sendMessage({
-    type: "EXPORT_BACKUP"
-  });
+async function diagnoseNotion() {
+  await saveSettings();
+  const response = await chrome.runtime.sendMessage({ type: "DIAGNOSE_NOTION" });
 
   if (response?.ok) {
-    showMessage("Backup downloaded.", "success");
+    showMessage("All Notion operations succeeded.", "success");
   } else {
-    showMessage(response?.error || "Backup failed.", "error");
+    console.error(response);
+    showMessage(
+      `Diagnostic failed.\n\n${JSON.stringify(response?.results || response?.error, null, 2)}`,
+      "error"
+    );
   }
+}
+
+async function exportBackup() {
+  const response = await chrome.runtime.sendMessage({ type: "EXPORT_BACKUP" });
+  showMessage(response?.ok ? "Backup downloaded." : response?.error || "Backup failed.",
+    response?.ok ? "success" : "error");
 }
 
 async function importBackup(event) {
   const file = event.target.files[0];
-
-  if (!file) {
-    return;
-  }
+  if (!file) return;
 
   try {
     const backup = JSON.parse(await file.text());
-
-    const response = await chrome.runtime.sendMessage({
-      type: "IMPORT_BACKUP",
-      backup
-    });
+    const response = await chrome.runtime.sendMessage({ type: "IMPORT_BACKUP", backup });
 
     if (response?.ok) {
       showMessage(
@@ -155,59 +126,44 @@ async function renderLearnedAnswers(memory) {
   const entries = Object.entries(memory);
 
   if (entries.length === 0) {
-    container.innerHTML = "<p>No learned answers yet.</p>";
+    container.innerHTML = "<p style='color:var(--muted);'>No learned answers yet.</p>";
     return;
   }
 
   container.innerHTML = entries
     .map(
-      ([question, answer]) => `
-        <div class="answer">
-          <input data-question="${escapeHtml(question)}" value="${escapeHtml(
-            answer
-          )}" />
-          <button class="danger" data-delete="${escapeHtml(question)}">
-            Delete
-          </button>
-        </div>
-      `
+      ([q, a]) => `
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <input data-question="${escapeHtml(q)}" value="${escapeHtml(a)}" />
+        <button class="btn btn-sm btn-danger" data-delete="${escapeHtml(q)}">Delete</button>
+      </div>`
     )
     .join("");
 
   container.querySelectorAll("input[data-question]").forEach((input) => {
     input.addEventListener("change", async () => {
-      const question = input.dataset.question;
       const storage = await chrome.storage.local.get(["memory"]);
       const updated = storage.memory || {};
-      updated[question] = input.value;
-
-      await chrome.storage.local.set({
-        memory: updated
-      });
+      updated[input.dataset.question] = input.value;
+      await chrome.storage.local.set({ memory: updated });
     });
   });
 
   container.querySelectorAll("button[data-delete]").forEach((button) => {
     button.addEventListener("click", async () => {
-      const question = button.dataset.delete;
       const storage = await chrome.storage.local.get(["memory"]);
       const updated = storage.memory || {};
-      delete updated[question];
-
-      await chrome.storage.local.set({
-        memory: updated
-      });
-
+      delete updated[button.dataset.delete];
+      await chrome.storage.local.set({ memory: updated });
       await loadSettings();
     });
   });
 }
 
 function showMessage(text, type) {
-  const element = document.getElementById("message");
-  element.textContent = text;
-  element.className = `message ${type}`;
-  element.style.display = "block";
+  const el = document.getElementById("message");
+  el.textContent = text;
+  el.className = `message message-${type} visible`;
 }
 
 function escapeHtml(value) {
@@ -217,33 +173,4 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
-}
-
-document
-  .getElementById("diagnoseNotion")
-  .addEventListener("click", diagnoseNotion);
-
-async function diagnoseNotion() {
-  await saveSettings();
-
-  const response = await chrome.runtime.sendMessage({
-    type: "DIAGNOSE_NOTION"
-  });
-
-  if (response?.ok) {
-    showMessage(
-      "All Notion operations succeeded: query, create, update, and trash.",
-      "success"
-    );
-  } else {
-    console.error("Notion diagnostic:", response);
-    showMessage(
-      `Notion diagnostic failed.\n\n${JSON.stringify(
-        response?.results || response?.error,
-        null,
-        2
-      )}`,
-      "error"
-    );
-  }
 }

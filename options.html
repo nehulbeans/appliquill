@@ -3,192 +3,81 @@
   <head>
     <meta charset="UTF-8" />
     <title>Job Tracker Settings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="styles.css" />
-    <style>
-      .container {
-        max-width: 720px;
-        margin: 32px auto;
-        padding: 0 20px 48px;
-      }
-
-      .section {
-        padding: 20px;
-        margin-bottom: 18px;
-      }
-
-      .section-title {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin: 0 0 4px;
-        font-size: 15px;
-        font-weight: 700;
-      }
-
-      .section-description {
-        color: var(--muted);
-        font-size: 13px;
-        margin-bottom: 10px;
-      }
-
-      .answer {
-        display: grid;
-        grid-template-columns: 1fr 1fr auto;
-        gap: 8px;
-        margin-bottom: 8px;
-      }
-
-      .backup-actions {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        flex-wrap: wrap;
-      }
-
-      .file-label {
-        display: inline-flex;
-        align-items: center;
-        padding: 9px 14px;
-        border: 1px solid var(--border);
-        border-radius: 9px;
-        background: #fff;
-        font-weight: 600;
-        cursor: pointer;
-      }
-
-      .file-label:hover {
-        background: #f9fafb;
-      }
-    </style>
   </head>
 
   <body>
-    <div class="container">
-      <div class="header">
-        <div class="brand">
-          <div class="logo">JT</div>
-          <div>
-            <h1>Job Tracker settings</h1>
-            <p style="margin: 0;">Configure Notion, your profile, and backups.</p>
+    <div class="page">
+      <div class="page-header">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <img src="icons/icon48.png" alt="" style="width:44px;height:44px;border-radius:11px;box-shadow:var(--shadow);" />
+            <div>
+              <h1>Job Applications</h1>
+              <div class="sub">Track, filter, and sync every application.</div>
+            </div>
           </div>
+      </div>
+
+      <div class="card card-pad section">
+        <div class="section-title">Notion</div>
+        <div class="field">
+          <label>Integration token</label>
+          <input id="notionToken" type="password" placeholder="secret_..." />
+        </div>
+        <div class="field">
+          <label>Data source ID</label>
+          <input id="notionDatabaseId" placeholder="32-character data source ID" />
+        </div>
+        <button id="testNotion" class="btn btn-primary">Test connection</button>
+        <button id="diagnoseNotion" class="btn btn-secondary" style="margin-left:8px;">
+          Run full diagnostic
+        </button>
+      </div>
+
+      <div class="card card-pad section">
+        <div class="section-title">Profile</div>
+        <div class="grid-2">
+          <div class="field"><label>First name</label><input id="firstName" /></div>
+          <div class="field"><label>Last name</label><input id="lastName" /></div>
+          <div class="field full" style="grid-column:1/-1;">
+            <label>Full name</label><input id="fullName" />
+          </div>
+          <div class="field"><label>Email</label><input id="email" type="email" /></div>
+          <div class="field"><label>Phone</label><input id="phone" /></div>
+          <div class="field"><label>LinkedIn</label><input id="linkedin" /></div>
+          <div class="field"><label>GitHub</label><input id="github" /></div>
+          <div class="field"><label>Portfolio</label><input id="portfolio" /></div>
+          <div class="field"><label>City</label><input id="city" /></div>
+          <div class="field"><label>Country</label><input id="country" /></div>
+          <div class="field"><label>College / university</label><input id="college" /></div>
+          <div class="field"><label>Degree</label><input id="degree" /></div>
+          <div class="field"><label>Graduation year</label><input id="graduationYear" /></div>
         </div>
       </div>
 
-      <div class="card section">
-        <div class="section-title">Notion connection</div>
-        <p class="section-description">
-          Connect the database where submitted applications will be saved.
-        </p>
-
-        <label for="notionToken">Integration token</label>
-        <input id="notionToken" type="password" placeholder="secret_..." />
-
-        <label for="notionDatabaseId">Database ID</label>
-        <input id="notionDatabaseId" placeholder="32-character database ID" />
-
-        <div class="row" style="margin-top: 12px;">
-          <button id="testNotion">Test connection</button>
-          <button id="diagnoseNotion" class="secondary">Run full Notion diagnostic</button>
-        </div>
-      </div>
-
-      <div class="card section">
-        <div class="section-title">Your profile</div>
-        <p class="section-description">
-          Used to autofill common application fields.
-        </p>
-
-        <div class="grid">
-          <div>
-            <label for="firstName">First name</label>
-            <input id="firstName" />
-          </div>
-
-          <div>
-            <label for="lastName">Last name</label>
-            <input id="lastName" />
-          </div>
-
-          <div>
-            <label for="fullName">Full name</label>
-            <input id="fullName" />
-          </div>
-
-          <div>
-            <label for="email">Email</label>
-            <input id="email" type="email" />
-          </div>
-
-          <div>
-            <label for="phone">Phone</label>
-            <input id="phone" />
-          </div>
-
-          <div>
-            <label for="city">City</label>
-            <input id="city" />
-          </div>
-
-          <div>
-            <label for="linkedin">LinkedIn</label>
-            <input id="linkedin" />
-          </div>
-
-          <div>
-            <label for="github">GitHub</label>
-            <input id="github" />
-          </div>
-
-          <div>
-            <label for="portfolio">Portfolio</label>
-            <input id="portfolio" />
-          </div>
-
-          <div>
-            <label for="country">Country</label>
-            <input id="country" />
-          </div>
-
-          <div>
-            <label for="college">College / university</label>
-            <input id="college" />
-          </div>
-
-          <div>
-            <label for="degree">Degree</label>
-            <input id="degree" />
-          </div>
-
-          <div>
-            <label for="graduationYear">Graduation year</label>
-            <input id="graduationYear" />
-          </div>
-        </div>
-      </div>
-
-      <div class="card section">
+      <div class="card card-pad section">
         <div class="section-title">Learned answers</div>
-        <p class="section-description">
-          Answers remembered from application forms. Edit or remove anything you do not want reused.
+        <p style="color:var(--muted);font-size:13px;margin-top:0;">
+          Answers remembered from forms you filled. Edit or delete anything you don’t want reused.
         </p>
-
         <div id="learnedAnswers"></div>
       </div>
 
-      <div class="card section">
+      <div class="card card-pad section">
         <div class="section-title">Backup</div>
-        <p class="section-description">
-          Export a local JSON backup or restore a previous one. The Notion token is never exported.
-        </p>
-
-        <div class="backup-actions">
-          <button id="exportBackup">Export backup</button>
-          <label for="importBackup" class="file-label">Import backup</label>
-          <input id="importBackup" type="file" accept="application/json" style="display: none;" />
-        </div>
+        <button id="exportBackup" class="btn btn-primary">Export backup</button>
+        <label for="importBackup" class="btn btn-secondary" style="margin-left:8px;cursor:pointer;">
+          Import backup
+        </label>
+        <input id="importBackup" type="file" accept="application/json" style="display:none;" />
       </div>
 
-      <div id="message" class="status"></div>
+      <div id="message" class="message"></div>
     </div>
 
     <script src="options.js"></script>

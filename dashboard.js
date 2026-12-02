@@ -9,19 +9,8 @@ const STATUS_OPTIONS = [
   "No Response"
 ];
 
-const JOB_TYPE_OPTIONS = [
-  "Internship",
-  "Full time",
-  "Fellowship",
-  "Contract"
-];
-
-const WORK_MODE_OPTIONS = [
-  "Fully Remote",
-  "Hybrid",
-  "On-site",
-  "Remote Friendly"
-];
+const JOB_TYPE_OPTIONS = ["Internship", "Full time", "Fellowship", "Contract"];
+const WORK_MODE_OPTIONS = ["Fully Remote", "Hybrid", "On-site", "Remote Friendly"];
 
 let applications = [];
 let editingId = "";
@@ -33,10 +22,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("search").addEventListener("input", renderTable);
   document.getElementById("statusFilter").addEventListener("change", renderTable);
   document.getElementById("jobTypeFilter").addEventListener("change", renderTable);
-
   document.getElementById("sync").addEventListener("click", syncNotion);
   document.getElementById("export").addEventListener("click", exportBackup);
-
   document.getElementById("cancelEdit").addEventListener("click", closeEditor);
   document.getElementById("saveEdit").addEventListener("click", saveEditor);
 });
@@ -44,69 +31,37 @@ document.addEventListener("DOMContentLoaded", async () => {
 function fillFilters() {
   const statusFilter = document.getElementById("statusFilter");
   const jobTypeFilter = document.getElementById("jobTypeFilter");
-
-  STATUS_OPTIONS.forEach((option) => {
-    statusFilter.innerHTML += `<option value="${escapeHtml(option)}">${escapeHtml(
-      option
-    )}</option>`;
-  });
-
-  JOB_TYPE_OPTIONS.forEach((option) => {
-    jobTypeFilter.innerHTML += `<option value="${escapeHtml(option)}">${escapeHtml(
-      option
-    )}</option>`;
-  });
-
   const editStatus = document.getElementById("editStatus");
   const editJobType = document.getElementById("editJobType");
   const editWorkMode = document.getElementById("editWorkMode");
 
   STATUS_OPTIONS.forEach(
-    (option) =>
-      (editStatus.innerHTML += `<option value="${escapeHtml(
-        option
-      )}">${escapeHtml(option)}</option>`)
+    (o) => (statusFilter.innerHTML += `<option value="${o}">${o}</option>`)
   );
-
   JOB_TYPE_OPTIONS.forEach(
-    (option) =>
-      (editJobType.innerHTML += `<option value="${escapeHtml(
-        option
-      )}">${escapeHtml(option)}</option>`)
+    (o) => (jobTypeFilter.innerHTML += `<option value="${o}">${o}</option>`)
   );
-
+  STATUS_OPTIONS.forEach(
+    (o) => (editStatus.innerHTML += `<option value="${o}">${o}</option>`)
+  );
+  JOB_TYPE_OPTIONS.forEach(
+    (o) => (editJobType.innerHTML += `<option value="${o}">${o}</option>`)
+  );
   WORK_MODE_OPTIONS.forEach(
-    (option) =>
-      (editWorkMode.innerHTML += `<option value="${escapeHtml(
-        option
-      )}">${escapeHtml(option)}</option>`)
+    (o) => (editWorkMode.innerHTML += `<option value="${o}">${o}</option>`)
   );
 }
 
 async function loadApplications() {
-  try {
-    const response = await chrome.runtime.sendMessage({
-      type: "SYNC_NOW"
-    });
+  const response = await chrome.runtime.sendMessage({ type: "SYNC_NOW" });
 
-    if (response?.ok) {
-      const storage = await chrome.storage.local.get(["applications"]);
-      applications = storage.applications || [];
-    } else {
-      applications = [];
-
-      console.error("Dashboard sync failed:", response);
-      alert(
-        `Could not sync with Notion.\n\n${
-          response?.error || "Unknown error"
-        }`
-      );
-    }
-  } catch (error) {
-    console.error("Dashboard sync exception:", error);
-    applications = [];
-
-    alert(`Could not sync with Notion.\n\n${error.message || String(error)}`);
+  if (response?.ok) {
+    const storage = await chrome.storage.local.get(["applications"]);
+    applications = storage.applications || [];
+  } else {
+    const storage = await chrome.storage.local.get(["applications"]);
+    applications = storage.applications || [];
+    alert(response?.error || "Could not sync with Notion.");
   }
 
   renderStats();
@@ -115,36 +70,15 @@ async function loadApplications() {
 
 function renderStats() {
   const total = applications.length;
-  const interviews = applications.filter((item) =>
-    /interview/i.test(item.status || "")
-  ).length;
-  const offers = applications.filter((item) =>
-    /offer/i.test(item.status || "")
-  ).length;
-  const rejected = applications.filter((item) =>
-    /rejected/i.test(item.status || "")
-  ).length;
+  const interviews = applications.filter((a) => /interview/i.test(a.status || "")).length;
+  const offers = applications.filter((a) => /offer/i.test(a.status || "")).length;
+  const rejected = applications.filter((a) => /reject/i.test(a.status || "")).length;
 
   document.getElementById("stats").innerHTML = `
-    <div class="stat">
-      <div class="stat-value">${total}</div>
-      <div class="stat-label">Total applications</div>
-    </div>
-
-    <div class="stat">
-      <div class="stat-value">${interviews}</div>
-      <div class="stat-label">Interview stage</div>
-    </div>
-
-    <div class="stat">
-      <div class="stat-value">${offers}</div>
-      <div class="stat-label">Offers</div>
-    </div>
-
-    <div class="stat">
-      <div class="stat-value">${rejected}</div>
-      <div class="stat-label">Rejected</div>
-    </div>
+    <div class="stat"><div class="stat-value">${total}</div><div class="stat-label">Total applications</div></div>
+    <div class="stat"><div class="stat-value">${interviews}</div><div class="stat-label">Interview stage</div></div>
+    <div class="stat"><div class="stat-value">${offers}</div><div class="stat-label">Offers</div></div>
+    <div class="stat"><div class="stat-value">${rejected}</div><div class="stat-label">Rejected</div></div>
   `;
 }
 
@@ -153,24 +87,15 @@ function renderTable() {
   const statusFilter = document.getElementById("statusFilter").value;
   const jobTypeFilter = document.getElementById("jobTypeFilter").value;
 
-  const filtered = applications.filter((application) => {
-    const searchable = [
-      application.role,
-      application.company,
-      application.notes,
-      application.location,
-      application.contact
-    ]
+  const filtered = applications.filter((a) => {
+    const searchable = [a.role, a.company, a.notes, a.location, a.contact]
       .join(" ")
       .toLowerCase();
-
-    const matchesQuery = !query || searchable.includes(query);
-    const matchesStatus =
-      !statusFilter || application.status === statusFilter;
-    const matchesJobType =
-      !jobTypeFilter || application.jobType === jobTypeFilter;
-
-    return matchesQuery && matchesStatus && matchesJobType;
+    return (
+      (!query || searchable.includes(query)) &&
+      (!statusFilter || a.status === statusFilter) &&
+      (!jobTypeFilter || a.jobType === jobTypeFilter)
+    );
   });
 
   const body = document.getElementById("tableBody");
@@ -186,32 +111,22 @@ function renderTable() {
 
   body.innerHTML = filtered
     .map(
-      (application) => `
-        <tr data-id="${escapeHtml(application.id)}">
-          <td><strong>${escapeHtml(application.role || "Untitled")}</strong></td>
-          <td>${escapeHtml(application.company || "")}</td>
-          <td>${statusBadge(application.status)}</td>
-          <td>${escapeHtml(application.jobType || "")}</td>
-          <td>${escapeHtml(application.workMode || "")}</td>
-          <td>${escapeHtml(application.date || "")}</td>
-          <td>${escapeHtml(application.through || "")}</td>
-          <td>
-            ${
-              application.link
-                ? `<a class="link" href="${escapeHtml(
-                    application.link
-                  )}" target="_blank">Open</a>`
-                : ""
-            }
-          </td>
-          <td>
-            <div class="actions">
-              <button class="small edit" data-action="edit">Edit</button>
-              <button class="small delete" data-action="delete">Delete</button>
-            </div>
-          </td>
-        </tr>
-      `
+      (a) => `
+      <tr data-id="${escapeHtml(a.id)}">
+        <td><strong>${escapeHtml(a.role || "Untitled")}</strong></td>
+        <td>${escapeHtml(a.company || "")}</td>
+        <td>${statusBadge(a.status)}</td>
+        <td>${escapeHtml(a.jobType || "")}</td>
+        <td>${escapeHtml(a.workMode || "")}</td>
+        <td>${escapeHtml(a.date || "")}</td>
+        <td>${a.link ? `<a href="${escapeHtml(a.link)}" target="_blank">Open</a>` : ""}</td>
+        <td>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-secondary" data-action="edit">Edit</button>
+            <button class="btn btn-sm btn-danger" data-action="delete">Delete</button>
+          </div>
+        </td>
+      </tr>`
     )
     .join("");
 
@@ -220,79 +135,52 @@ function renderTable() {
 
 function statusBadge(status) {
   const value = String(status || "").toLowerCase();
-  let className = "badge";
-
-  if (value.includes("interview")) {
-    className += " interview";
-  } else if (value.includes("offer")) {
-    className += " offer";
-  } else if (value.includes("reject")) {
-    className += " rejected";
-  } else if (value.includes("applied")) {
-    className += " applied";
-  }
-
-  return `<span class="${className}">${escapeHtml(status || "No status")}</span>`;
+  let cls = "badge";
+  if (value.includes("interview")) cls += " badge-warn";
+  else if (value.includes("offer")) cls += "";
+  else if (value.includes("reject")) cls += " badge-danger";
+  return `<span class="${cls}">${escapeHtml(status || "No status")}</span>`;
 }
 
 function attachRowEvents() {
   document.querySelectorAll("tr[data-id]").forEach((row) => {
     const id = row.dataset.id;
 
-    row.querySelector("[data-action='edit']").addEventListener("click", () => {
-      openEditor(id);
+    row.querySelector("[data-action='edit']").addEventListener("click", () => openEditor(id));
+
+    row.querySelector("[data-action='delete']").addEventListener("click", async () => {
+      if (!confirm("Delete this application from local storage and Notion?")) return;
+      const response = await chrome.runtime.sendMessage({ type: "DELETE_APPLICATION", id });
+      if (response?.ok) await loadApplications();
+      else alert(response?.error || "Delete failed.");
     });
-
-    row.querySelector("[data-action='delete']").addEventListener(
-      "click",
-      async () => {
-        if (!confirm("Delete this application from local storage and Notion?")) {
-          return;
-        }
-
-        const response = await chrome.runtime.sendMessage({
-          type: "DELETE_APPLICATION",
-          id
-        });
-
-        if (response?.ok) {
-          await loadApplications();
-        } else {
-          alert(response?.error || "Delete failed.");
-        }
-      }
-    );
   });
 }
 
 function openEditor(id) {
-  const application = applications.find((item) => item.id === id);
-
-  if (!application) {
-    return;
-  }
-
+  const app = applications.find((a) => a.id === id);
+  if (!app) return;
   editingId = id;
 
-  document.getElementById("editRole").value = application.role || "";
-  document.getElementById("editCompany").value = application.company || "";
-  document.getElementById("editStatus").value = application.status || "";
-  document.getElementById("editJobType").value = application.jobType || "";
-  document.getElementById("editWorkMode").value = application.workMode || "";
-  document.getElementById("editDate").value = application.date || "";
-  document.getElementById("editLocation").value = application.location || "";
-  document.getElementById("editThrough").value = application.through || "";
-  document.getElementById("editLink").value = application.link || "";
-  document.getElementById("editContact").value = application.contact || "";
-  document.getElementById("editNotes").value = application.notes || "";
-  document.getElementById("editStar").checked = Boolean(application.star);
+  document.getElementById("editRole").value = app.role || "";
+  document.getElementById("editCompany").value = app.company || "";
+  document.getElementById("editStatus").value = app.status || "";
+  document.getElementById("editJobType").value = app.jobType || "";
+  document.getElementById("editWorkMode").value = app.workMode || "";
+  document.getElementById("editDate").value = app.date || "";
+  document.getElementById("editLocation").value = app.location || "";
+  document.getElementById("editThrough").value = app.through || "";
+  document.getElementById("editLink").value = app.link || "";
+  document.getElementById("editContact").value = app.contact || "";
+  document.getElementById("editNotes").value = app.notes || "";
+  document.getElementById("editStar").checked = Boolean(app.star);
 
-  document.getElementById("editor").classList.add("visible");
+  document.getElementById("editor").style.display = "flex";
 }
 
 function closeEditor() {
   editingId = "";
-  document.getElementById("editor").classList.remove("visible");
+  document.getElementById("editor").style.display = "none";
 }
 
 async function saveEditor() {
@@ -326,34 +214,14 @@ async function saveEditor() {
 }
 
 async function syncNotion() {
-  try {
-    const response = await chrome.runtime.sendMessage({
-      type: "SYNC_NOW"
-    });
-
-    if (response?.ok) {
-      await loadApplications();
-      alert(response.message || "Sync completed.");
-    } else {
-      console.error("SYNC_NOW failed:", response);
-      alert(
-        `Sync failed.\n\n${response?.error || "Unknown error"}`
-      );
-    }
-  } catch (error) {
-    console.error("SYNC_NOW exception:", error);
-    alert(`Sync failed.\n\n${error.message || String(error)}`);
-  }
+  const response = await chrome.runtime.sendMessage({ type: "SYNC_NOW" });
+  if (response?.ok) await loadApplications();
+  else alert(response?.error || "Sync failed.");
 }
 
 async function exportBackup() {
-  const response = await chrome.runtime.sendMessage({
-    type: "EXPORT_BACKUP"
-  });
-
-  if (!response?.ok) {
-    alert(response?.error || "Backup failed.");
-  }
+  const response = await chrome.runtime.sendMessage({ type: "EXPORT_BACKUP" });
+  if (!response?.ok) alert(response?.error || "Backup failed.");
 }
 
 function escapeHtml(value) {
