@@ -305,6 +305,25 @@ body::before {
   color: var(--muted);
 }
 
+/* Support section */
+.section-support {
+  text-align: center;
+}
+.support-text-heading {
+  margin: auto;
+}
+.support-text {
+  max-width: 660px;
+  margin: 0 auto 30px;
+  color: var(--muted);
+  font-size: 16px;
+}
+.support-note {
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
 /* CTA */
 .section-cta {
   background: var(--accent);
