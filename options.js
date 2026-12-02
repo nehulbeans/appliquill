@@ -13,7 +13,17 @@ document.addEventListener("change", (event) => {
   if (event.target.closest("#learnedAnswers")) return;
   saveSettings();
 });
+document.getElementById("openDashboard").addEventListener("click", async () => {
+  const url = chrome.runtime.getURL("dashboard.html");
+  const tabs = await chrome.tabs.query({ url });
 
+  if (tabs.length > 0) {
+    await chrome.tabs.update(tabs[0].id, { active: true });
+    await chrome.windows.update(tabs[0].windowId, { focused: true });
+  } else {
+    await chrome.tabs.create({ url });
+  }
+});
 async function loadSettings() {
   const storage = await chrome.storage.local.get([
     "notionToken",
