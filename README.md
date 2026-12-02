@@ -392,7 +392,7 @@ appliquill/
 
 ```bash
 cd appliquill
-zip -r ../appliquill.zip . -x ".git/*" ".DS_Store" "*.json.bak"
+zip -r ../appliquill-v1.0.0.zip . -x ".git/*" ".DS_Store" "*.json.bak" ".gitignore" "website/*"
 ```
 
 Make sure `manifest.json` is at the root of the zip, not inside a subfolder.
