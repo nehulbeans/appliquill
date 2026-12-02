@@ -638,7 +638,8 @@ async function exportBackup() {
     applications: storage.applications || [],
     profile: storage.profile || {},
     memory: storage.memory || {},
-    notionDatabaseId: storage.notionDatabaseId || ""
+    notionDatabaseId: storage.notionDatabaseId || "",
+    customFields: storage.customFields || [],
   };
 
   const json = JSON.stringify(safeBackup, null, 2);
@@ -668,7 +669,8 @@ async function importBackup(backup) {
   const existing = await chrome.storage.local.get([
     "applications",
     "profile",
-    "memory"
+    "memory",
+    "customFields"
   ]);
 
   const importedApplications = Array.isArray(backup.applications)
@@ -689,7 +691,11 @@ async function importBackup(backup) {
     memory: {
       ...(existing.memory || {}),
       ...(backup.memory || {})
-    }
+    },
+    customFields: mergeById(
+      existing.customFields || [],
+      Array.isArray(backup.customFields) ? backup.customFields : []
+    ),
   });
 
   return {

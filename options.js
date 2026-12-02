@@ -1,51 +1,133 @@
-const PROFILE_FIELDS = [
-  "firstName", "lastName", "fullName", "email", "phone", "linkedin",
-  "github", "portfolio", "city", "country", "college", "degree", "graduationYear"
-];
-
 document.addEventListener("DOMContentLoaded", loadSettings);
 
 document.getElementById("testNotion").addEventListener("click", testNotion);
 document.getElementById("diagnoseNotion").addEventListener("click", diagnoseNotion);
 document.getElementById("exportBackup").addEventListener("click", exportBackup);
 document.getElementById("importBackup").addEventListener("change", importBackup);
-document.getElementById("openDashboard").addEventListener("click", () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html") });
+document.getElementById("addCustomField").addEventListener("click", () => {
+  addCustomRow({ id: generateId(), label: "", keywords: "", value: "" });
+});
+
+document.addEventListener("change", (event) => {
+  if (event.target.type === "file") return;
+  if (event.target.closest("#learnedAnswers")) return;
+  saveSettings();
 });
 
 async function loadSettings() {
   const storage = await chrome.storage.local.get([
-    "notionToken", "notionDatabaseId", "profile", "memory"
+    "notionToken",
+    "notionDatabaseId",
+    "profile",
+    "memory",
+    "customFields"
   ]);
 
   document.getElementById("notionToken").value = storage.notionToken || "";
   document.getElementById("notionDatabaseId").value = storage.notionDatabaseId || "";
 
-  const profile = storage.profile || {};
-  PROFILE_FIELDS.forEach((f) => {
-    document.getElementById(f).value = profile[f] || "";
+  renderProfileFields(storage.profile || {});
+  renderCustomFields(storage.customFields || []);
+  renderLearnedAnswers(storage.memory || {});
+}
+
+function renderProfileFields(profile) {
+  const container = document.getElementById("profileFields");
+  const groups = [...new Set(BUILT_IN_FIELDS.map((field) => field.group))];
+
+  container.innerHTML = groups
+    .map((group) => {
+      const fields = BUILT_IN_FIELDS.filter((field) => field.group === group);
+
+      return `
+        <div style="margin-bottom:20px;">
+          <div style="font-size:12px;font-weight:650;color:var(--accent-ink);margin-bottom:10px;">
+            ${escapeHtml(group)}
+          </div>
+          <div class="grid-2">
+            ${fields
+              .map(
+                (field) => `
+              <div class="field" ${field.multiline ? 'style="grid-column:1/-1;"' : ""}>
+                <label>${escapeHtml(field.label)}</label>
+                ${
+                  field.multiline
+                    ? `<textarea data-profile="${field.key}">${escapeHtml(profile[field.key] || "")}</textarea>`
+                    : `<input data-profile="${field.key}" value="${escapeHtml(profile[field.key] || "")}" />`
+                }
+              </div>`
+              )
+              .join("")}
+          </div>
+        </div>`;
+    })
+    .join("");
+}
+
+function renderCustomFields(customFields) {
+  document.getElementById("customFields").innerHTML = "";
+  customFields.forEach(addCustomRow);
+}
+
+function addCustomRow(field) {
+  const container = document.getElementById("customFields");
+  const row = document.createElement("div");
+
+  row.className = "card";
+  row.dataset.customId = field.id;
+  row.style.cssText = "padding:14px;margin-bottom:10px;background:var(--surface-2);";
+
+  row.innerHTML = `
+    <div class="grid-2">
+      <div class="field">
+        <label>Name</label>
+        <input data-custom="label" placeholder="Passport number" value="${escapeHtml(field.label)}" />
+      </div>
+      <div class="field">
+        <label>Match form labels containing</label>
+        <input data-custom="keywords" placeholder="passport number, passport no" value="${escapeHtml(field.keywords)}" />
+      </div>
+      <div class="field" style="grid-column:1/-1;">
+        <label>Value</label>
+        <textarea data-custom="value" placeholder="What should be filled in">${escapeHtml(field.value)}</textarea>
+      </div>
+    </div>
+    <button class="btn btn-sm btn-danger" data-remove>Remove</button>
+  `;
+
+  row.querySelector("[data-remove]").addEventListener("click", async () => {
+    row.remove();
+    await saveSettings();
   });
 
-  renderLearnedAnswers(storage.memory || {});
+  container.appendChild(row);
+}
+
+function collectCustomFields() {
+  return Array.from(document.querySelectorAll("[data-custom-id]"))
+    .map((row) => ({
+      id: row.dataset.customId,
+      label: row.querySelector("[data-custom='label']").value.trim(),
+      keywords: row.querySelector("[data-custom='keywords']").value.trim(),
+      value: row.querySelector("[data-custom='value']").value.trim()
+    }))
+    .filter((field) => field.keywords || field.value || field.label);
 }
 
 async function saveSettings() {
   const profile = {};
-  PROFILE_FIELDS.forEach((f) => {
-    profile[f] = document.getElementById(f).value.trim();
+
+  document.querySelectorAll("[data-profile]").forEach((input) => {
+    profile[input.dataset.profile] = input.value.trim();
   });
 
   await chrome.storage.local.set({
     notionToken: document.getElementById("notionToken").value.trim(),
     notionDatabaseId: document.getElementById("notionDatabaseId").value.trim(),
-    profile
+    profile,
+    customFields: collectCustomFields()
   });
 }
-
-document.querySelectorAll("input").forEach((input) => {
-  input.addEventListener("change", saveSettings);
-  input.addEventListener("blur", saveSettings);
-});
 
 async function testNotion() {
   await saveSettings();
@@ -68,8 +150,7 @@ async function testNotion() {
     );
 
     if (!response.ok) {
-      const error = await response.text();
-      showMessage(`Notion connection failed: ${response.status}. ${error}`, "error");
+      showMessage(`Notion connection failed: ${response.status}. ${await response.text()}`, "error");
       return;
     }
 
@@ -86,7 +167,6 @@ async function diagnoseNotion() {
   if (response?.ok) {
     showMessage("All Notion operations succeeded.", "success");
   } else {
-    console.error(response);
     showMessage(
       `Diagnostic failed.\n\n${JSON.stringify(response?.results || response?.error, null, 2)}`,
       "error"
@@ -129,7 +209,7 @@ async function importBackup(event) {
   }
 }
 
-async function renderLearnedAnswers(memory) {
+function renderLearnedAnswers(memory) {
   const container = document.getElementById("learnedAnswers");
   const entries = Object.entries(memory);
 
@@ -140,10 +220,10 @@ async function renderLearnedAnswers(memory) {
 
   container.innerHTML = entries
     .map(
-      ([q, a]) => `
+      ([question, answer]) => `
       <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <input data-question="${escapeHtml(q)}" value="${escapeHtml(a)}" />
-        <button class="btn btn-sm btn-danger" data-delete="${escapeHtml(q)}">Delete</button>
+        <input data-question="${escapeHtml(question)}" value="${escapeHtml(answer)}" />
+        <button class="btn btn-sm btn-danger" data-delete="${escapeHtml(question)}">Delete</button>
       </div>`
     )
     .join("");
@@ -168,12 +248,31 @@ async function renderLearnedAnswers(memory) {
   });
 }
 
-function showMessage(text, type, targetId = "notionMessage") {
-  const el = document.getElementById(targetId);
-  if (!el) return;
+const messageTimers = {};
 
-  el.textContent = text;
-  el.className = `message result-box message-${type} visible`;
+function showMessage(text, type, targetId = "notionMessage") {
+  const element = document.getElementById(targetId);
+
+  if (!element) {
+    console.warn(`Message element #${targetId} not found:`, text);
+    return;
+  }
+
+  element.textContent = text;
+  element.className = `message message-${type} result-box visible`;
+
+  clearTimeout(messageTimers[targetId]);
+
+  // Success and info messages fade out. Errors stay until the next action.
+  if (type !== "error") {
+    messageTimers[targetId] = setTimeout(() => {
+      element.classList.remove("visible");
+    }, 5000);
+  }
+}
+
+function generateId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 function escapeHtml(value) {

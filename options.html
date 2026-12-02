@@ -45,26 +45,26 @@
           <div id="notionMessage" class="message result-box"></div>
         </div>
 
-      <div class="card card-pad section">
+    <div class="card card-pad section">
         <div class="section-title">Profile</div>
-        <div class="grid-2">
-          <div class="field"><label>First name</label><input id="firstName" /></div>
-          <div class="field"><label>Last name</label><input id="lastName" /></div>
-          <div class="field full" style="grid-column:1/-1;">
-            <label>Full name</label><input id="fullName" />
-          </div>
-          <div class="field"><label>Email</label><input id="email" type="email" /></div>
-          <div class="field"><label>Phone</label><input id="phone" /></div>
-          <div class="field"><label>LinkedIn</label><input id="linkedin" /></div>
-          <div class="field"><label>GitHub</label><input id="github" /></div>
-          <div class="field"><label>Portfolio</label><input id="portfolio" /></div>
-          <div class="field"><label>City</label><input id="city" /></div>
-          <div class="field"><label>Country</label><input id="country" /></div>
-          <div class="field"><label>College / university</label><input id="college" /></div>
-          <div class="field"><label>Degree</label><input id="degree" /></div>
-          <div class="field"><label>Graduation year</label><input id="graduationYear" /></div>
-        </div>
-      </div>
+        <p style="color:var(--muted);font-size:13px;margin-top:0;">
+        These are filled automatically wherever a form field matches.
+        </p>
+        <div id="profileFields"></div>
+    </div>
+
+    <div class="card card-pad section">
+        <div class="section-title">Custom autofill fields</div>
+        <p style="color:var(--muted);font-size:13px;margin-top:0;">
+        Add anything the built-in list doesn't cover. Enter the words that appear
+        in the form label (comma-separated), then the value to fill. Example:
+        keywords <code>passport number, passport no</code>.
+        </p>
+        <div id="customFields"></div>
+        <button id="addCustomField" class="btn btn-secondary" style="margin-top:8px;">
+        + Add custom field
+        </button>
+    </div>
 
       <div class="card card-pad section">
         <div class="section-title">Learned answers</div>
@@ -96,6 +96,7 @@
       <a href="https://nehuls.space/" target="_blank" rel="noopener noreferrer">nehul</a>
     </footer>
 
+    <script src="fields.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

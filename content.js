@@ -82,22 +82,6 @@ const SUCCESS_TEXT_PATTERNS = [
   /successfully (submitted|applied)/i
 ];
 
-const PROFILE_PATTERNS = {
-  firstName: /first name|given name/i,
-  lastName: /last name|surname|family name/i,
-  fullName: /full name/i,
-  email: /e-?mail/i,
-  phone: /phone|mobile/i,
-  linkedin: /linkedin/i,
-  github: /github/i,
-  portfolio: /portfolio|personal website|website/i,
-  city: /\bcity\b/i,
-  country: /\bcountry\b/i,
-  college: /college|university|school/i,
-  degree: /degree|qualification/i,
-  graduationYear: /graduation|expected graduation/i
-};
-
 const SENSITIVE_LABELS =
   /password|passcode|ssn|social security|credit card|card number|cvv|cvc|otp|one[- ]time/i;
 
@@ -952,9 +936,17 @@ function escapeHtml(value) {
 }
 
 async function autofillPage() {
-  const storage = await chrome.storage.local.get(["profile", "memory"]);
-  const profile = storage.profile || {};
-  const memory = storage.memory || {};
+  const storage = await chrome.storage.local.get([
+    "profile",
+    "memory",
+    "customFields"
+  ]);
+
+  const context = {
+    profile: storage.profile || {},
+    memory: storage.memory || {},
+    customFields: storage.customFields || []
+  };
 
   const fields = document.querySelectorAll(
     "input:not([type='file']):not([type='hidden']):not([type='password']), textarea, select"
@@ -969,30 +961,26 @@ async function autofillPage() {
       continue;
     }
 
-    if (field.type === "checkbox" || field.type === "radio") {
-      const desired = memory[label] || findProfileAnswer(label, profile);
+    const value = findAnswer(label, context);
 
-      if (
-        desired &&
-        normalizeLabel(field.value || field.labels?.[0]?.innerText || "") ===
-          normalizeLabel(desired)
-      ) {
-        if (!field.checked) {
-          field.click();
-          filled += 1;
-        }
+    if (!value) {
+      continue;
+    }
+
+    if (field.type === "checkbox" || field.type === "radio") {
+      const optionLabel = normalizeLabel(
+        field.value || field.labels?.[0]?.innerText || ""
+      );
+
+      if (optionLabel === normalizeLabel(value) && !field.checked) {
+        field.click();
+        filled += 1;
       }
 
       continue;
     }
 
     if (field.value) {
-      continue;
-    }
-
-    const value = memory[label] || findProfileAnswer(label, profile);
-
-    if (!value) {
       continue;
     }
 
@@ -1004,14 +992,34 @@ async function autofillPage() {
   return { ok: true, filled };
 }
 
-function findProfileAnswer(label, profile) {
-  for (const [profileKey, pattern] of Object.entries(PROFILE_PATTERNS)) {
-    if (pattern.test(label) && profile[profileKey]) {
-      return profile[profileKey];
+// Priority: your custom fields, then built-in profile, then learned answers.
+function findAnswer(label, context) {
+  const paddedLabel = ` ${label} `;
+
+  for (const custom of context.customFields) {
+    if (!custom.value) {
+      continue;
+    }
+
+    const keywords = String(custom.keywords || "")
+      .split(",")
+      .map((item) => normalizeKey(item))
+      .filter(Boolean);
+
+    if (keywords.some((keyword) => paddedLabel.includes(` ${keyword} `))) {
+      return custom.value;
     }
   }
 
-  return "";
+  for (const builtIn of BUILT_IN_FIELDS) {
+    const value = context.profile[builtIn.key];
+
+    if (value && builtIn.match.test(label)) {
+      return value;
+    }
+  }
+
+  return context.memory[label] || "";
 }
 
 function getFieldLabel(field) {
@@ -1124,13 +1132,20 @@ async function learnFromField(field) {
     return;
   }
 
-  const storage = await chrome.storage.local.get(["profile", "memory"]);
+  const storage = await chrome.storage.local.get([
+    "profile",
+    "memory",
+    "customFields"
+  ]);
+
   const profile = storage.profile || {};
   const memory = storage.memory || {};
+  const customFields = storage.customFields || [];
 
-  const profileValues = new Set(
-    Object.values(profile).map((item) => String(item))
-  );
+  const profileValues = new Set([
+    ...Object.values(profile).map((item) => String(item)),
+    ...customFields.map((item) => String(item.value || ""))
+  ]);
 
   if (profileValues.has(value)) {
     return;
