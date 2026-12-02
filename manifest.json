@@ -38,8 +38,5 @@
       "128": "icons/icon128.png"
     }
   },
-  "options_page": "options.html",
-  "chrome_url_overrides": {
-    "newtab": "dashboard.html"
-  }
+  "options_page": "options.html"
 }
